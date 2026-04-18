@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Rush</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <a href="../hub.html" class="back-btn">← Back to Hub</a>
+        <h1>SNAKE RUSH</h1>
+        <div class="game-wrapper">
+            <canvas id="gameCanvas" width="600" height="600"></canvas>
+            <div class="sidebar">
+                <div class="info-box">
+                    <h3>Score</h3>
+                    <p id="score">0</p>
+                </div>
+                <div class="info-box">
+                    <h3>Level</h3>
+                    <p id="level">1</p>
+                </div>
+                <div class="info-box">
+                    <h3>Time</h3>
+                    <p id="time">60</p>
+                </div>
+                <button id="startBtn" class="btn">Start</button>
+                <button id="pauseBtn" class="btn" disabled>Pause</button>
+            </div>
+        </div>
+        <p class="info">Arrow Keys to Move | Eat Food • Avoid Walls & Obstacles | Beat the Clock!</p>
+    </div>
+</body>
+</html>
+<script src="snake.js"></script>
