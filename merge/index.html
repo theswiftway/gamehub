@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>2048 Merge</title>
+    <style>
+body { background: linear-gradient(135deg, #2a2a0a, #3a3a1a); color: #fff; font-family: Arial; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.container { text-align: center; }
+h1 { color: #ffff00; font-size: 2.5rem; margin-bottom: 1rem; }
+.back-btn { display: block; margin-bottom: 1rem; padding: 0.5rem 1rem; background: rgba(255,255,0,0.1); border: 1px solid #ffff00; color: #ffff00; text-decoration: none; border-radius: 4px; width: fit-content; }
+#gameBoard { display: inline-grid; grid-template-columns: repeat(4, 80px); gap: 10px; background: #1a1a0a; padding: 20px; border: 3px solid #ffff00; border-radius: 8px; box-shadow: 0 0 20px rgba(255,255,0,0.5); }
+.tile { width: 80px; height: 80px; background: #2a2a0a; border: 1px solid #ffff00; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; }
+.tile[data-value="0"] { opacity: 0.3; }
+.tile[data-value="2"], .tile[data-value="4"] { background: #444400; color: #ffff00; }
+.tile[data-value="8"], .tile[data-value="16"] { background: #666600; color: #ffff00; }
+.tile[data-value="32"], .tile[data-value="64"] { background: #888800; color: #000; }
+.score { margin-top: 2rem; font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../hub.html" class="back-btn">← Back to Hub</a>
+        <h1>2048 MERGE</h1>
+        <div id="gameBoard"></div>
+        <div class="score">Score: <span id="score">0</span> | Moves: <span id="moves">0</span></div>
+        <p style="margin-top: 1rem; color: rgba(255,255,0,0.7);">Arrow Keys to Move | Merge numbers to create 2048!</p>
+    </div>
+</body>
+</html>
+<script>
+const board = document.getElementById('gameBoard');
+const scoreEl = document.getElementById('score');
+const movesEl = document.getElementById('moves');
+
+let tiles = Array(16).fill(0);
+let score = 0, moves = 0;
+
+function render() {
+    board.innerHTML = '';
+    tiles.forEach((val, i) => {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.dataset.value = val;
+        tile.textContent = val || '';
+        board.appendChild(tile);
+    });
+    scoreEl.textContent = score;
+    movesEl.textContent = moves;
+}
+
+function addNewTile() {
+    const empty = tiles.map((v, i) => v === 0 ? i : -1).filter(i => i !== -1);
+    if (empty.length > 0) {
+        const idx = empty[Math.floor(Math.random() * empty.length)];
+        tiles[idx] = Math.random() < 0.9 ? 2 : 4;
+    }
+}
+
+function slide(arr) {
+    let result = arr.filter(v => v !== 0);
+    for (let i = 0; i < result.length - 1; i++) {
+        if (result[i] === result[i + 1]) {
+            result[i] *= 2;
+            score += result[i];
+            result.splice(i + 1, 1);
+        }
+    }
+    while (result.length < 4) result.push(0);
+    return result;
+}
+
+function move(direction) {
+    let newTiles = [...tiles];
+    if (direction === 'left' || direction === 'right') {
+        for (let row = 0; row < 4; row++) {
+            const arr = newTiles.slice(row * 4, row * 4 + 4);
+            const slid = direction === 'left' ? slide(arr) : slide([...arr].reverse()).reverse();
+            newTiles.splice(row * 4, 4, ...slid);
+        }
+    } else {
+        for (let col = 0; col < 4; col++) {
+            const arr = [tiles[col], tiles[col + 4], tiles[col + 8], tiles[col + 12]];
+            const slid = direction === 'up' ? slide(arr) : slide([...arr].reverse()).reverse();
+            [tiles[col], tiles[col + 4], tiles[col + 8], tiles[col + 12]] = slid;
+            newTiles.splice(col, 1, slid[0]);
+            newTiles.splice(col + 4, 1, slid[1]);
+            newTiles.splice(col + 8, 1, slid[2]);
+            newTiles.splice(col + 12, 1, slid[3]);
+        }
+    }
+    if (JSON.stringify(newTiles) !== JSON.stringify(tiles)) {
+        tiles = newTiles;
+        moves++;
+        addNewTile();
+    }
+    render();
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') move('left');
+    if (e.key === 'ArrowRight') move('right');
+    if (e.key === 'ArrowUp') move('up');
+    if (e.key === 'ArrowDown') move('down');
+});
+
+addNewTile();
+addNewTile();
+render();
+</script>

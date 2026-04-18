@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Hub - Ultimate Edition</title>
+    <link rel="stylesheet" href="hub.css">
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="container">
+        <div class="header">
+            <h1 class="glitch" data-text="GAME HUB">GAME HUB</h1>
+            <p class="subtitle">Ultimate Collection</p>
+            <button id="settingsBtn" class="header-btn">⚙️ Settings</button>
+        </div>
+
+        <div id="settingsModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="settingsPanel"></div>
+            </div>
+        </div>
+
+        <div class="games-grid">
+            <a href="tetris/index.html" class="game-card tetris-card">
+                <div class="game-icon">🧩</div>
+                <h2>TETRIS</h2>
+                <p class="twist">Combo System • Ghost Piece • Confetti</p>
+                <span class="difficulty">★★★</span>
+            </a>
+
+            <a href="snake/index.html" class="game-card snake-card">
+                <div class="game-icon">🐍</div>
+                <h2>SNAKE RUSH</h2>
+                <p class="twist">Time Pressure • Power-ups • Obstacles</p>
+                <span class="difficulty">★★★★</span>
+            </a>
+
+            <a href="brick/index.html" class="game-card brick-card">
+                <div class="game-icon">🧱</div>
+                <h2>BRICK CHAOS</h2>
+                <p class="twist">Gravity Physics • Chain Reactions</p>
+                <span class="difficulty">★★★</span>
+            </a>
+
+            <a href="maze/index.html" class="game-card maze-card">
+                <div class="game-icon">🎯</div>
+                <h2>MAZE RUNNER</h2>
+                <p class="twist">Smart Ghosts • Dynamic Pathfinding</p>
+                <span class="difficulty">★★★★★</span>
+            </a>
+
+            <a href="merge/index.html" class="game-card merge-card">
+                <div class="game-icon">🔢</div>
+                <h2>2048 MERGE</h2>
+                <p class="twist">Combo Bonuses • Particle Effects</p>
+                <span class="difficulty">★★</span>
+            </a>
+
+            <a href="flappy/index.html" class="game-card flappy-card">
+                <div class="game-icon">🚀</div>
+                <h2>FLAPPY DODGE</h2>
+                <p class="twist">Physics Engine • Multiple Hazards</p>
+                <span class="difficulty">★★★★</span>
+            </a>
+
+            <a href="asteroid/index.html" class="game-card asteroid-card">
+                <div class="game-icon">⭐</div>
+                <h2>ASTEROID BLITZ</h2>
+                <p class="twist">Weapon Upgrades • Wave System</p>
+                <span class="difficulty">★★★★</span>
+            </a>
+
+            <a href="dodge/index.html" class="game-card dodge-card">
+                <div class="game-icon">💥</div>
+                <h2>DODGE MASTER</h2>
+                <p class="twist">Increasing Speed • Bullet Hell Mode</p>
+                <span class="difficulty">★★★★★</span>
+            </a>
+        </div>
+
+        <div class="stats-section">
+            <h3>Game Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">8</span>
+                    <span class="stat-label">Games</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">∞</span>
+                    <span class="stat-label">Playtime</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">15+</span>
+                    <span class="stat-label">Features</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">4K</span>
+                    <span class="stat-label">Canvas</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="leaderboard-section">
+            <h3>🏆 Global Leaderboard</h3>
+            <div id="globalLeaderboard"></div>
+        </div>
+
+        <footer>
+            <p>Built with Canvas 2D • Nool VCS • Particle Effects</p>
+            <p>© 2026 Game Hub. All games in development.</p>
+        </footer>
+    </div>
+
+    <script src="shared/leaderboard.js"></script>
+    <script src="shared/settings.js"></script>
+    <script>
+        const globalSettings = new GameSettings('hub');
+
+        document.getElementById('settingsBtn').addEventListener('click', () => {
+            document.getElementById('settingsModal').style.display = 'block';
+        });
+
+        document.querySelector('.close').addEventListener('click', () => {
+            document.getElementById('settingsModal').style.display = 'none';
+        });
+
+        document.getElementById('settingsPanel').innerHTML = globalSettings.renderSettingsPanel();
+
+        window.addEventListener('settingsChanged', () => {
+            location.reload();
+        });
+
+        function renderGlobalLeaderboard() {
+            const allScores = leaderboardManager.getAllScores();
+            const games = Object.keys(allScores);
+            if (games.length === 0) {
+                document.getElementById('globalLeaderboard').innerHTML = '<p>No scores recorded yet. Play to get on the leaderboard!</p>';
+                return;
+            }
+
+            let html = '<div class="leaderboard-games">';
+            games.slice(0, 5).forEach(game => {
+                const scores = allScores[game].slice(0, 3);
+                html += `<div class="leaderboard-game"><strong>${game}</strong>`;
+                scores.forEach((score, idx) => {
+                    html += `<p>#${idx + 1}: ${score.name} - ${score.score}</p>`;
+                });
+                html += '</div>';
+            });
+            html += '</div>';
+            document.getElementById('globalLeaderboard').innerHTML = html;
+        }
+
+        renderGlobalLeaderboard();
+        window.addEventListener('leaderboardUpdated', renderGlobalLeaderboard);
+    </script>
+</body>
+</html>

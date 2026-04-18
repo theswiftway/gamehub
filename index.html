@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TETRIS: Ultimate Edition</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="container">
+        <div class="header">
+            <h1 class="glitch" data-text="TETRIS">TETRIS</h1>
+            <p class="subtitle">Ultimate Edition</p>
+        </div>
+
+        <div class="game-wrapper">
+            <div class="canvas-container">
+                <canvas id="gameCanvas" width="300" height="600"></canvas>
+                <canvas id="particleCanvas" width="300" height="600" class="particle-layer"></canvas>
+                <div id="floatingTexts" class="floating-texts"></div>
+            </div>
+
+            <div class="sidebar">
+                <div class="info-box combo-box">
+                    <h3>Combo</h3>
+                    <div class="combo-display">
+                        <p id="combo">0x</p>
+                        <div class="combo-bar">
+                            <div id="comboBar" class="combo-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h3>Score</h3>
+                    <p id="score" class="score-display">0</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>Level</h3>
+                    <p id="level">1</p>
+                    <div class="level-progress">
+                        <div id="levelBar" class="level-fill"></div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h3>Lines</h3>
+                    <p id="lines">0</p>
+                </div>
+
+                <div class="info-box">
+                    <h3>Next</h3>
+                    <canvas id="nextCanvas" width="120" height="120"></canvas>
+                </div>
+
+                <div class="power-ups-box">
+                    <h3>Power-Ups</h3>
+                    <div id="powerUpDisplay" class="power-up-display"></div>
+                </div>
+
+                <div class="mode-selector">
+                    <select id="modeSelect" class="mode-btn">
+                        <option value="classic">Classic</option>
+                        <option value="arcade">Arcade</option>
+                        <option value="zen">Zen Mode</option>
+                    </select>
+                </div>
+
+                <button id="startBtn" class="btn btn-start">Start Game</button>
+                <button id="pauseBtn" class="btn" disabled>Pause</button>
+                <button id="settingsBtn" class="btn">⚙️ Settings</button>
+
+                <div class="leaderboard-box" id="leaderboardDisplay" style="margin-top: 1rem;"></div>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat">
+                <span class="stat-label">Pieces Placed:</span>
+                <span id="piecesPlaced" class="stat-value">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Avg Block Height:</span>
+                <span id="avgHeight" class="stat-value">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Multiplier:</span>
+                <span id="multiplier" class="stat-value">1x</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <p><strong>Controls:</strong></p>
+            <p>← → to Move | ↑ to Rotate | ↓ to Drop | Space for Hard Drop</p>
+            <p><strong>Features:</strong> Combo System • Power-Ups • Ghost Piece • Particle Effects</p>
+        </div>
+    </div>
+
+    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+    <script src="confetti.js"></script>
+    <script src="particles.js"></script>
+    <script src="../shared/leaderboard.js"></script>
+    <script src="../shared/settings.js"></script>
+    <script src="tetris.js"></script>
+    <script>
+        initGameSettings('TETRIS');
+
+        document.getElementById('settingsBtn').addEventListener('click', () => {
+            const panel = document.createElement('div');
+            panel.innerHTML = gameSettings.renderSettingsPanel();
+            panel.style.position = 'fixed';
+            panel.style.top = '50%';
+            panel.style.left = '50%';
+            panel.style.transform = 'translate(-50%, -50%)';
+            panel.style.zIndex = '10000';
+            panel.style.background = 'rgba(0,0,0,0.9)';
+            panel.style.border = '2px solid #00ffff';
+            panel.style.padding = '2rem';
+            panel.style.borderRadius = '8px';
+            panel.style.maxWidth = '500px';
+            document.body.appendChild(panel);
+
+            setTimeout(() => panel.remove(), 5000);
+        });
+
+        function updateLeaderboardDisplay() {
+            const lb = leaderboardManager.get('TETRIS');
+            const scores = lb.getTopScores(5);
+            let html = '<h3>🏆 High Scores</h3>';
+            if (scores.length === 0) {
+                html += '<p>No high scores yet!</p>';
+            } else {
+                html += '<div style="color: rgba(0,255,255,0.8); font-size: 0.9rem;">';
+                scores.forEach((score, idx) => {
+                    html += `<p>#${idx+1}: ${score.name} - ${score.score} (${score.difficulty})</p>`;
+                });
+                html += '</div>';
+            }
+            document.getElementById('leaderboardDisplay').innerHTML = html;
+        }
+
+        updateLeaderboardDisplay();
+        window.addEventListener('leaderboardUpdated', updateLeaderboardDisplay);
+    </script>
+</body>
+</html>

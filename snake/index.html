@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Rush</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <a href="../hub.html" class="back-btn">← Back to Hub</a>
+        <h1>SNAKE RUSH</h1>
+        <div class="game-wrapper">
+            <canvas id="gameCanvas" width="600" height="600"></canvas>
+            <div class="sidebar">
+                <div class="info-box">
+                    <h3>Score</h3>
+                    <p id="score">0</p>
+                </div>
+                <div class="info-box">
+                    <h3>Level</h3>
+                    <p id="level">1</p>
+                </div>
+                <div class="info-box">
+                    <h3>Time</h3>
+                    <p id="time">60</p>
+                </div>
+                <button id="startBtn" class="btn">Start</button>
+                <button id="pauseBtn" class="btn" disabled>Pause</button>
+                <button id="settingsBtn" class="btn">⚙️ Settings</button>
+                <div class="leaderboard-box" id="leaderboardDisplay" style="margin-top: 1rem;"></div>
+            </div>
+        </div>
+        <p class="info">Arrow Keys to Move | Eat Food • Avoid Walls & Obstacles | Beat the Clock!</p>
+    </div>
+
+    <script src="../shared/leaderboard.js"></script>
+    <script src="../shared/settings.js"></script>
+    <script src="snake.js"></script>
+    <script>
+        initGameSettings('SNAKE RUSH');
+
+        document.getElementById('settingsBtn').addEventListener('click', () => {
+            const panel = document.createElement('div');
+            panel.innerHTML = gameSettings.renderSettingsPanel();
+            panel.style.position = 'fixed';
+            panel.style.top = '50%';
+            panel.style.left = '50%';
+            panel.style.transform = 'translate(-50%, -50%)';
+            panel.style.zIndex = '10000';
+            panel.style.background = 'rgba(0,0,0,0.9)';
+            panel.style.border = '2px solid #00ff41';
+            panel.style.padding = '2rem';
+            panel.style.borderRadius = '8px';
+            panel.style.maxWidth = '500px';
+            document.body.appendChild(panel);
+
+            setTimeout(() => panel.remove(), 5000);
+        });
+
+        function updateLeaderboardDisplay() {
+            const lb = leaderboardManager.get('SNAKE RUSH');
+            const scores = lb.getTopScores(5);
+            let html = '<h3>🏆 High Scores</h3>';
+            if (scores.length === 0) {
+                html += '<p>No high scores yet!</p>';
+            } else {
+                html += '<div style="color: rgba(0,255,65,0.8); font-size: 0.9rem;">';
+                scores.forEach((score, idx) => {
+                    html += `<p>#${idx+1}: ${score.name} - ${score.score} (Lvl ${score.level})</p>`;
+                });
+                html += '</div>';
+            }
+            document.getElementById('leaderboardDisplay').innerHTML = html;
+        }
+
+        updateLeaderboardDisplay();
+        window.addEventListener('leaderboardUpdated', updateLeaderboardDisplay);
+    </script>
+</body>
+</html>

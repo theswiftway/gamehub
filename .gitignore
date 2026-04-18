@@ -1,0 +1,9 @@
+.claude/
+.nool/
+nool.db
+*.swp
+*.swo
+.DS_Store
+node_modules/
+dist/
+build/
