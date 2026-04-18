@@ -1,6 +1,6 @@
 {
-  "intent": "Integrate leaderboard system with Tetris and Snake games, add global leaderboard to hub",
-  "knot_id": "baca8dd38320cd924fe94e7d464bbbf096089c09e4f00ab1c571cb665405a39b",
-  "solidified_at": 1776508772947,
-  "thread": "Leaderboard System"
+  "intent": "Integrate game settings system with difficulty presets and toggles into hub and individual games",
+  "knot_id": "e9634c9b223ecfeb0fe45de3f97ddaef3528aa5a22b6ac003b93099775fa8125",
+  "solidified_at": 1776508773125,
+  "thread": "Game Settings"
 }
