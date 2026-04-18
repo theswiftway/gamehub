@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brick Chaos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <a href="../hub.html" class="back-btn">← Back to Hub</a>
+        <h1>BRICK CHAOS</h1>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div class="controls">
+            <button id="startBtn" class="btn">Start</button>
+            <span id="score" class="score">Score: 0</span>
+        </div>
+        <p class="info">Move Paddle with Mouse | Break All Bricks | Physics-based gameplay!</p>
+    </div>
+</body>
+</html>
+<script src="brick.js"></script>
+<style>
+body { background: linear-gradient(135deg, #1a0a0a, #3a1a1a); color: #fff; font-family: Arial; text-align: center; padding: 2rem; }
+.container { max-width: 900px; margin: 0 auto; }
+.back-btn { display: inline-block; margin-bottom: 1rem; padding: 0.5rem 1rem; background: rgba(255,136,0,0.1); border: 1px solid #ff8800; color: #ff8800; text-decoration: none; border-radius: 4px; }
+.back-btn:hover { background: #ff8800; color: #1a0a0a; }
+h1 { font-size: 2.5rem; color: #ff8800; margin-bottom: 1rem; text-shadow: 0 0 10px rgba(255,136,0,0.6); }
+#gameCanvas { background: #0a0a0a; border: 3px solid #ff8800; box-shadow: 0 0 20px rgba(255,136,0,0.5); margin-bottom: 1rem; }
+.controls { display: flex; gap: 2rem; justify-content: center; align-items: center; margin: 1rem 0; }
+.btn { padding: 0.7rem 1.5rem; background: #ff8800; color: #0a0a0a; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
+.btn:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(255,136,0,0.8); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.score { font-size: 1.2rem; color: #ff8800; font-weight: bold; }
+.info { font-size: 0.9rem; color: rgba(255,136,0,0.7); }
+</style>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const startBtn = document.getElementById('startBtn');
+const scoreEl = document.getElementById('score');
+
+let gameActive = false, score = 0;
+let paddle = {x: canvas.width/2 - 50, y: canvas.height - 20, width: 100, height: 15, vx: 0};
+let ball = {x: canvas.width/2, y: canvas.height - 40, vx: 3, vy: -4, radius: 6};
+let bricks = [], particles = [];
+
+function initBricks() {
+    bricks = [];
+    const cols = 8, rows = 4;
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            bricks.push({
+                x: c * (canvas.width / cols) + 5,
+                y: r * 30 + 30,
+                width: (canvas.width / cols) - 10,
+                height: 25,
+                active: true
+            });
+        }
+    }
+}
+
+function start() {
+    gameActive = true;
+    score = 0;
+    initBricks();
+    ball = {x: paddle.x + paddle.width/2, y: paddle.y - 10, vx: 3, vy: -4, radius: 6};
+    startBtn.disabled = true;
+    gameLoop();
+}
+
+document.addEventListener('mousemove', (e) => {
+    paddle.x = e.clientX - canvas.getBoundingClientRect().left - paddle.width / 2;
+    paddle.x = Math.max(0, Math.min(paddle.x, canvas.width - paddle.width));
+});
+
+startBtn.addEventListener('click', start);
+
+function gameLoop() {
+    if (!gameActive) return;
+
+    ball.x += ball.vx;
+    ball.y += ball.vy;
+
+    if (ball.x - ball.radius < 0 || ball.x + ball.radius > canvas.width) ball.vx *= -1;
+    if (ball.y - ball.radius < 0) ball.vy *= -1;
+    if (ball.y - ball.radius > canvas.height) {
+        gameActive = false;
+        startBtn.disabled = false;
+        startBtn.textContent = 'Game Over - Restart';
+        return;
+    }
+
+    if (ball.y + ball.radius > paddle.y && ball.x > paddle.x && ball.x < paddle.x + paddle.width) {
+        ball.vy = -Math.abs(ball.vy);
+        ball.y = paddle.y - ball.radius;
+        const hitPos = (ball.x - paddle.x) / paddle.width;
+        ball.vx = (hitPos - 0.5) * 10;
+    }
+
+    bricks.forEach(brick => {
+        if (!brick.active) return;
+        if (ball.x > brick.x && ball.x < brick.x + brick.width &&
+            ball.y > brick.y && ball.y < brick.y + brick.height) {
+            brick.active = false;
+            ball.vy *= -1;
+            score += 10;
+            for (let i = 0; i < 5; i++) {
+                particles.push({
+                    x: ball.x,
+                    y: ball.y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 0.5) * 6,
+                    life: 1
+                });
+            }
+        }
+    });
+
+    particles = particles.filter(p => {
+        p.life -= 0.02;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.1;
+        return p.life > 0;
+    });
+
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#ff8800';
+    ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffff00';
+    ctx.fill();
+
+    bricks.forEach(brick => {
+        if (brick.active) {
+            ctx.fillStyle = '#ff0000';
+            ctx.fillRect(brick.x, brick.y, brick.width, brick.height);
+        }
+    });
+
+    particles.forEach(p => {
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = '#ffff00';
+        ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+        ctx.globalAlpha = 1;
+    });
+
+    scoreEl.textContent = 'Score: ' + score;
+    requestAnimationFrame(gameLoop);
+}
+</script>
