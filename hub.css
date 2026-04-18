@@ -1,0 +1,261 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #00ffff;
+    --secondary: #ff00ff;
+    --accent: #ffff00;
+    --dark-bg: #0a0a15;
+    --light-bg: #1a1a2e;
+}
+
+@keyframes stars {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+}
+
+@keyframes glitch {
+    0% { text-shadow: -2px 0 var(--secondary), 2px 0 var(--primary); }
+    20% { text-shadow: -2px 0 var(--secondary), 2px 0 var(--primary); }
+    40% { text-shadow: 2px 0 var(--secondary), -2px 0 var(--primary); }
+    60% { text-shadow: -2px 0 var(--primary), 2px 0 var(--secondary); }
+    80% { text-shadow: 2px 0 var(--primary), -2px 0 var(--secondary); }
+    100% { text-shadow: -2px 0 var(--secondary), 2px 0 var(--primary); }
+}
+
+@keyframes cardHover {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+    100% { transform: translateY(0); }
+}
+
+@keyframes glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.4); }
+    50% { box-shadow: 0 0 40px rgba(0, 255, 255, 0.8); }
+}
+
+body {
+    background: linear-gradient(135deg, #0a0a15 0%, #1a0033 50%, #0a0a15 100%);
+    font-family: 'Arial', sans-serif;
+    color: #fff;
+    min-height: 100vh;
+    padding: 2rem;
+    overflow-x: hidden;
+}
+
+.stars {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.stars::before {
+    content: '';
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    box-shadow:
+        100px 100px white, 200px 150px white, 300px 80px white,
+        400px 200px white, 500px 120px white, 600px 180px white,
+        150px 300px white, 350px 350px white, 450px 280px white;
+    animation: stars 3s ease-in-out infinite;
+    opacity: 0.5;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.glitch {
+    font-size: 4rem;
+    font-weight: bold;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    animation: glitch 0.3s infinite;
+    color: var(--primary);
+    text-shadow: -2px 0 var(--secondary), 2px 0 var(--primary);
+    margin-bottom: 0.5rem;
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    color: var(--secondary);
+    text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+}
+
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 4rem;
+}
+
+.game-card {
+    text-decoration: none;
+    color: inherit;
+    background: rgba(0, 255, 255, 0.08);
+    border: 2px solid var(--primary);
+    padding: 2rem 1.5rem;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+}
+
+.game-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.game-card:hover::before {
+    left: 100%;
+}
+
+.game-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    border-color: var(--secondary);
+    box-shadow: 0 10px 40px rgba(255, 0, 255, 0.6);
+    animation: glow 0.6s ease-in-out;
+}
+
+.game-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.game-card h2 {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: 2px;
+}
+
+.twist {
+    font-size: 0.85rem;
+    color: rgba(0, 255, 255, 0.7);
+    margin-bottom: 1rem;
+    font-style: italic;
+}
+
+.difficulty {
+    display: inline-block;
+    background: rgba(255, 255, 0, 0.1);
+    border: 1px solid var(--accent);
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: var(--accent);
+}
+
+.tetris-card { border-color: #00ffff; }
+.snake-card { border-color: #00ff41; }
+.brick-card { border-color: #ff8800; }
+.maze-card { border-color: #ff00ff; }
+.merge-card { border-color: #ffff00; }
+.flappy-card { border-color: #00ffff; }
+.asteroid-card { border-color: #ff0000; }
+.dodge-card { border-color: #ff00ff; }
+
+.tetris-card:hover { box-shadow: 0 10px 40px rgba(0, 255, 255, 0.6); }
+.snake-card:hover { box-shadow: 0 10px 40px rgba(0, 255, 65, 0.6); }
+.brick-card:hover { box-shadow: 0 10px 40px rgba(255, 136, 0, 0.6); }
+.maze-card:hover { box-shadow: 0 10px 40px rgba(255, 0, 255, 0.6); }
+.merge-card:hover { box-shadow: 0 10px 40px rgba(255, 255, 0, 0.6); }
+.flappy-card:hover { box-shadow: 0 10px 40px rgba(0, 255, 255, 0.6); }
+.asteroid-card:hover { box-shadow: 0 10px 40px rgba(255, 0, 0, 0.6); }
+.dodge-card:hover { box-shadow: 0 10px 40px rgba(255, 0, 255, 0.6); }
+
+.stats-section {
+    text-align: center;
+    background: rgba(0, 255, 255, 0.08);
+    border: 2px solid var(--primary);
+    padding: 3rem 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+.stats-section h3 {
+    font-size: 1.8rem;
+    margin-bottom: 2rem;
+    letter-spacing: 2px;
+    color: var(--secondary);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 2rem;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: rgba(0, 255, 255, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+footer {
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid rgba(0, 255, 255, 0.3);
+    color: rgba(0, 255, 255, 0.6);
+    font-size: 0.9rem;
+}
+
+footer p {
+    margin: 0.5rem 0;
+}
+
+@media (max-width: 768px) {
+    .games-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+
+    .glitch {
+        font-size: 2.5rem;
+    }
+
+    .header {
+        margin-bottom: 2rem;
+    }
+}
